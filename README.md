@@ -281,7 +281,7 @@ Granular shader library (GLSL, HLSL, Metal, WGSL, CUDA): noise, SDFs, lighting, 
 </table>
 
 
-## 🧑‍🎤 Digital humans, meshes & 3D pipelines
+## 🎭 Digital humans, meshes & 3D pipelines
 
 Animate faces, process point clouds, repair and convert meshes.
 
