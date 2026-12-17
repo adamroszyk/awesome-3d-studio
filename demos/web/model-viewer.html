@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- model-viewer demo: one tag, a glTF model, orbit + AR. ?t=<0..1> sets a fixed turntable angle (README gif). -->
+<html><head><meta charset="utf-8">
+<script type="module" src="https://unpkg.com/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>html,body{margin:0;background:radial-gradient(#26303f,#0b0e14)}model-viewer{width:100vw;height:100vh}</style></head>
+<body><model-viewer id="mv" src="https://modelviewer.dev/shared-assets/models/Astronaut.glb" alt="Astronaut"
+  camera-controls auto-rotate ar shadow-intensity="1" exposure="1.1" environment-image="neutral" interaction-prompt="none"></model-viewer>
+<script>
+const q = new URLSearchParams(location.search), mv = document.getElementById('mv');
+if (q.has('t')) { mv.style.width='480px'; mv.style.height='360px'; mv.removeAttribute('auto-rotate');
+  mv.cameraOrbit = `${-30 + 360 * q.get('t')}deg 75deg 105%`; mv.interpolationDecay = 0; }
+</script></body></html>

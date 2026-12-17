@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- three.js demo: 180 instanced, physically-shaded torus knots orbiting a glowing core.
+     ?t=<seconds> renders one deterministic frame (used to make the README gif). -->
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#07080c;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), fixed = q.has('t');
+const W = fixed ? 480 : innerWidth, H = fixed ? 360 : innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x07080c, 0.035);
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
+const N = 180, geo = new THREE.TorusKnotGeometry(0.22, 0.07, 96, 12);
+const mat = new THREE.MeshPhysicalMaterial({ metalness: 0.9, roughness: 0.18, clearcoat: 1 });
+const mesh = new THREE.InstancedMesh(geo, mat, N); scene.add(mesh);
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 5), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff7a1a, emissiveIntensity: 2.2 }));
+scene.add(core); const light = new THREE.PointLight(0xff8a3a, 60, 30); scene.add(light);
+const m = new THREE.Matrix4(), p = new THREE.Vector3(), qq = new THREE.Quaternion(), s = new THREE.Vector3(), c = new THREE.Color();
+for (let i = 0; i < N; i++) mesh.setColorAt(i, c.setHSL(0.55 + 0.25 * (i / N), 0.8, 0.55));
+function frame(t) {
+  for (let i = 0; i < N; i++) {
+    const a = i * 2.399 + t * (0.25 + (i % 7) * 0.03), rad = 2.2 + (i % 13) * 0.28, y = Math.sin(i * 0.7 + t) * 1.6;
+    p.set(Math.cos(a) * rad, y, Math.sin(a) * rad);
+    qq.setFromEuler(new THREE.Euler(t + i, t * 1.3 + i * 0.5, 0)); s.setScalar(0.6 + (i % 5) * 0.15);
+    mesh.setMatrixAt(i, m.compose(p, qq, s));
+  }
+  mesh.instanceMatrix.needsUpdate = true; core.scale.setScalar(1 + 0.08 * Math.sin(t * 3));
+  cam.position.set(Math.cos(t * 0.3) * 10.5, 3.6, Math.sin(t * 0.3) * 10.5); cam.lookAt(0, 0, 0);
+  r.render(scene, cam);
+}
+if (fixed) { frame(+q.get('t')); document.title = 'ready'; }
+else r.setAnimationLoop(ms => frame(ms / 1000));
+</script></body></html>
